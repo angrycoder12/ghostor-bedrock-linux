@@ -1,0 +1,28 @@
+{
+  "image_sha256": "b5db23aad1fce6cdcb348a120e5cabf7dd9adf46f51c5bcf4345131211424ff4",
+  "timestamp": "0x6afa31ec",
+  "image_size": "0x1383e000",
+  "spans": [
+    {
+      "name": "mouse_feed",
+      "rva": "0x427530",
+      "bytes": "4157415641554154565755534883ec48"
+    },
+    {
+      "name": "gamma_entry",
+      "rva": "0x5afbdf0",
+      "bytes": "4883ec38488b05c5f2800c4831e0"
+    },
+    {
+      "name": "gamma_option",
+      "rva": "0x5afbe0f",
+      "bytes": "41b832000000ff15f551ea09"
+    },
+    {
+      "name": "gamma_value",
+      "rva": "0x5afbe27",
+      "bytes": "488b89380200004885c975edf30f104018"
+    }
+  ],
+  "validation": "Offline instructions only; no game or runtime tests."
+}

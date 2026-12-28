@@ -1,0 +1,18 @@
+build/
+logs/
+__pycache__/
+*.pyc
+
+# Generated diagnostics and local launch shortcuts
+/docs/validation/
+*.desktop
+*.log
+*.asm
+.env
+.env.*
+*.cfg
+*.bak
+*.tmp
+/.agents/
+/.aws/
+/.codex/

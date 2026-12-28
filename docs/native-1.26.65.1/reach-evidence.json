@@ -1,0 +1,82 @@
+{
+  "image_sha256": "b5db23aad1fce6cdcb348a120e5cabf7dd9adf46f51c5bcf4345131211424ff4",
+  "timestamp": "0x6afa31ec",
+  "image_size": "0x1383e000",
+  "spans": [
+    {
+      "name": "ray_call",
+      "rva": "0x4e09c87",
+      "bytes": "e8d4b5f901"
+    },
+    {
+      "name": "final_call",
+      "rva": "0x4e0a86c",
+      "bytes": "e85f7c34fd"
+    },
+    {
+      "name": "server_call_1",
+      "rva": "0x3f8429c",
+      "bytes": "e87fad7eff"
+    },
+    {
+      "name": "server_call_2",
+      "rva": "0x3f842b2",
+      "bytes": "e869ad7eff"
+    },
+    {
+      "name": "server_call_3",
+      "rva": "0x3f84406",
+      "bytes": "e815ac7eff"
+    },
+    {
+      "name": "survival_cap",
+      "rva": "0x4e0a275",
+      "bytes": "f30f103da35d130a"
+    },
+    {
+      "name": "creative_cap",
+      "rva": "0x4e0a27f",
+      "bytes": "f30f103df1a11c0a"
+    },
+    {
+      "name": "ray_function",
+      "rva": "0x6da5260",
+      "bytes": "4156565755534883ec304889ce488b054c5e560b4831e04889442428488b89980d0000488b01488b8058090000ff157dbdbf08488b08488b78184885c90f842d"
+    },
+    {
+      "name": "pick_function",
+      "rva": "0x376ef80",
+      "bytes": "56574883ec288b0283f801740f83f8037514f30f10059ebea30beb72f30f100590bea30beb68488b7908488d4f08e8adce20ff89c683f8ff742d488b8f000200"
+    },
+    {
+      "name": "max_function",
+      "rva": "0x376f020",
+      "bytes": "56574883ec28488b7908488d4f08e82dce20ff89c683f8ff742d488b8f00020000488b01488b8060040000ff15bf1f230cb10183fe01740f89f183f10583f001"
+    },
+    {
+      "name": "final_function",
+      "rva": "0x21524d0",
+      "bytes": "41565657534881ec88000000440f295c2470440f29542460440f294c2450440f294424400f297c24300f297424208b41184189c04183e0fe4183f8020f84af01"
+    },
+    {
+      "name": "final_distance",
+      "rva": "0x2152551",
+      "bytes": "488bb240020000f30f104604f3410f5cc0f30f59c0f30f104e08f30f101e0f14d9410f28c8f30f10cf0f5cd90f59dbf30f58c30fc6db55f30f58d8f30f59d20f2eda760cc7411803000000e920010000"
+    },
+    {
+      "name": "cap_branch",
+      "rva": "0x4e0a268",
+      "bytes": "4c89e1e8009ddcfb9084c0750af30f103da35d130aeb08f30f103df1a11c0a"
+    },
+    {
+      "name": "occlusion_branch",
+      "rva": "0x4e0a29b",
+      "bytes": "8b401883c0fc440f28c683f8fd7773488b"
+    },
+    {
+      "name": "ray_dispatch",
+      "rva": "0x6da5498",
+      "bytes": "894c2424488b07488b4050488d5424244889f9ff155fbbbf08"
+    }
+  ]
+}

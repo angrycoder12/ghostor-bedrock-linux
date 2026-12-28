@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghostor Bedrock Linux</title><link rel="stylesheet" href="launcher.css">
+<script defer src="launcher.js"></script></head>
+<body>
+<header><img src="../assets/ghostor.svg" width="52" height="52" alt="">
+<div><h1>Ghostor Client</h1><small>Bedrock on Linux</small></div>
+<button id="help" aria-expanded="false" aria-controls="guide">Help</button></header>
+<main>
+<section id="session" aria-live="polite">
+<div class="bar"><span><i></i>Game session</span><span id="version"></span></div>
+<h2 id="title">Checking Minecraft…</h2>
+<p id="detail">Looking for your BedrockOnLinux installation.</p>
+<button id="inject" data-action="inject" disabled><span id="label">Inject client</span><span aria-hidden="true">→</span></button>
+</section>
+<div class="tools">
+<button data-action="refresh"><svg viewBox="0 0 20 20"><path d="M16 8a6.4 6.4 0 1 0-.4 5M16 3v5h-5"/></svg>Refresh</button>
+<button data-action="locate"><svg viewBox="0 0 20 20"><path d="M2 15V5q0-1 1-1h5l2 2h7q1 0 1 1v8q0 1-1 1H3q-1 0-1-1z"/></svg>Locate installation</button>
+<button id="toggle" aria-controls="details" aria-expanded="false">Details</button>
+</div>
+<pre id="details" tabindex="0" hidden></pre>
+<div id="guide" hidden><h3>Loading Ghostor</h3>
+<p>Start Minecraft through BedrockOnLinux. Stay at the main menu and select Inject client, then enter a world. You can close this window once the client loads.</p>
+<p>Restart Minecraft before loading a new build. Closing Ghostor leaves the current build active in Minecraft.</p>
+<p>Highlight a module and press Ctrl + → to see its settings. Use ↑ or ↓ to select Keybind, press →, then press the new key. If a shortcut is taken, Ghostor shows which module uses it.</p>
+<p>Turn on Show keys under Gui → ArrayList to see assigned keys next to active modules.</p>
+<p id="features"></p></div>
+<div class="keys"><h3>In-game controls</h3>
+<div><span><kbd>↑</kbd><kbd>↓</kbd> Select</span><span><kbd>→</kbd> Open or change</span><span><kbd>←</kbd> Back</span></div>
+<div class="shortcuts"><span><kbd>Ctrl</kbd>+<kbd>→</kbd> Expand settings</span><span><kbd>Ctrl</kbd>+<kbd>←</kbd> Collapse settings</span></div>
+<p>On <b>Keybind</b>, press <b>→</b> then a key. <b>Esc</b> cancels. <b>Backspace</b> clears.</p>
+</div>
+</main>
+<footer><button data-action="logs">Open logs</button><button data-action="setup" id="setup" disabled>Manage installation</button></footer>
+</body></html>

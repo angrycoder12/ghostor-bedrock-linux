@@ -1,0 +1,57 @@
+:root {
+  color-scheme:dark;
+  --bg:#0f111b; --surface:#1c1f2e; --rule:#34374b; --ink:#f5f4fa;
+  --quiet:#b6b8cc; --accent:#c4adff; --action:#7148d6; --focus:#d6caff;
+  --radius:12px; --pad:clamp(18px,5vw,32px);
+  font:14px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--bg)
+}
+* {box-sizing:border-box}
+body {margin:0; min-height:100vh; padding:24px var(--pad) 14px; display:flex; flex-direction:column}
+h1,h2,h3,p {margin:0}
+header,.bar,.tools,footer,.keys>div,.keys span,button {display:flex; align-items:center}
+header {gap:11px; margin:0 0 24px -6px}
+header button {margin-left:auto}
+h1 {font-size:26px; letter-spacing:-.9px; line-height:1.2; font-weight:700}
+small {color:var(--quiet); font-size:13px}
+button {border:0; background:transparent; color:var(--accent); font:inherit; font-weight:600; padding:9px 12px;
+  border-radius:7px; cursor:pointer; justify-content:center; gap:6px}
+button:enabled:hover {background:#2b2e42; color:white}
+button:focus-visible,pre:focus-visible {outline:2px solid var(--focus); outline-offset:3px}
+button:disabled {cursor:default; color:#9799aa}
+#session {padding:21px; background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius)}
+.bar,footer,.keys>div {justify-content:space-between}
+.bar,h3 {color:var(--quiet); font-size:11px; font-weight:650; text-transform:uppercase; letter-spacing:1.3px}
+.bar span {display:flex; align-items:center; gap:9px}
+i {height:8px; width:8px; border-radius:50%; background:#f3c077}
+[data-state="ready"] i,[data-state="loaded"] i {background:#70e6b2}
+[data-state="error"] i,[data-state="unsupported"] i {background:#ff8c9d}
+#version {font:12px monospace; letter-spacing:0; color:var(--accent)}
+h2 {font-size:23px; margin:22px 0 6px; line-height:1.25; letter-spacing:-.55px}
+p {color:var(--quiet); overflow-wrap:anywhere}
+#detail {min-height:42px}
+#inject {width:100%; margin-top:21px; padding:12px 17px; font-size:16px; color:#fff; background:var(--action); justify-content:space-between}
+#inject span+span {font-size:21px; line-height:1}
+#inject:hover:enabled {background:#855de4}
+#inject:disabled {background:#342d4c; color:#c0b4dc}
+#inject:disabled span+span {visibility:hidden}
+.tools {gap:6px; margin:10px 0 14px; flex-wrap:wrap}
+.tools button {color:var(--ink); font-size:13px; padding:8px 9px}
+.tools button:disabled {opacity:.5}
+.tools button[aria-expanded=true],header button[aria-expanded=true] {background:#292b3d}
+#toggle {margin-left:auto; color:var(--accent)}
+svg {width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+#guide,pre {margin:0 0 14px; padding:15px; background:#181b28; border-radius:8px}
+#guide p {margin-top:8px}
+pre {max-height:210px; overflow:auto; font:12px/1.6 monospace; white-space:pre-wrap; overflow-wrap:anywhere}
+.keys {padding:15px 0 16px; border-top:1px solid var(--rule)}
+.keys>div {margin-top:10px; flex-wrap:wrap; gap:9px; font-size:13px}
+.keys p {font-size:13px; margin-top:11px}
+.keys b {color:var(--ink); font-weight:600}
+.shortcuts kbd:first-child {font-size:12px; font-weight:600; width:38px}
+.shortcuts kbd+kbd {margin-left:6px}
+kbd {display:inline-grid; place-items:center; font:16px/1 system-ui; width:26px; height:25px;
+  margin-right:6px; background:var(--surface); border:1px solid #41455e; border-bottom-width:2px; border-radius:5px}
+footer {margin-top:auto; border-top:1px solid var(--rule); padding-top:9px}
+footer button {font-size:13px; padding:8px 6px; color:var(--quiet)}
+@media(max-width:450px) {h1 {font-size:21px} #session {padding:16px} .tools {gap:0} #toggle {margin:0}}
+

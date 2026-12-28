@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-12",
+  "validation": "Offline instructions and original-file hashes only. No runtime tests.",
+  "image_sha256": "b5db23aad1fce6cdcb348a120e5cabf7dd9adf46f51c5bcf4345131211424ff4",
+  "spans": [
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d2fc6",
+      "before": "0f8592010000",
+      "after": "909090909090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d2fda",
+      "before": "0f867e010000",
+      "after": "909090909090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d307d",
+      "before": "0f82db000000",
+      "after": "909090909090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d308e",
+      "before": "0f85ca000000",
+      "after": "909090909090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d312d",
+      "before": "722f",
+      "after": "9090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d3140",
+      "before": "751c",
+      "after": "9090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d314e",
+      "before": "750e",
+      "after": "9090"
+    },
+    {
+      "kind": "critical_branch",
+      "rva": "0x2d3158",
+      "before": "0f85ae080000",
+      "after": "e9af08000090"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x5390d5d",
+      "before": "ba10000000e86e0384fb",
+      "caller": "0x5390460"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x5390d73",
+      "before": "ba10000000e8580384fb",
+      "caller": "0x5390460"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x53e6542",
+      "before": "ba10000000e889ab7efb",
+      "caller": "0x53e63c0"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x53e6696",
+      "before": "ba10000000e835aa7efb",
+      "caller": "0x53e63c0"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x5aed4e2",
+      "before": "ba10000000e8e93b0efb",
+      "caller": "0x5aed350"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x5aed51e",
+      "before": "ba10000000e8ad3b0efb",
+      "caller": "0x5aed350"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x710120b",
+      "before": "ba10000000e8c0feacf9",
+      "caller": "0x71010f0"
+    },
+    {
+      "kind": "night_vision_query",
+      "rva": "0x7101255",
+      "before": "ba10000000e876feacf9",
+      "caller": "0x71010f0"
+    },
+    {
+      "kind": "critical_guard",
+      "rva": "0x2d2fb5",
+      "before": "0f57c00f2ef00f86f5050000"
+    },
+    {
+      "kind": "critical_guard",
+      "rva": "0x2d3a0c",
+      "before": "488d55b84889f9e89825ffff"
+    },
+    {
+      "kind": "critical_guard",
+      "rva": "0x2d3a79",
+      "before": "f30f5935df08d00e"
+    }
+  ],
+  "original_files_unchanged": 239
+}

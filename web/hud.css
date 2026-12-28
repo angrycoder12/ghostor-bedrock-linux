@@ -1,0 +1,70 @@
+:root {
+  --panel: rgba(16, 22, 29, .94);
+  --text: #edf5fa;
+  --accent: #65e3f5;
+  --selected: #163d49;
+  --muted: #a5b6c1;
+  --gap: 12px;
+  --row: 26px;
+  --radius: 11px;
+  --inset: max(12px, var(--radius));
+  color: var(--text);
+  font: 14px/1.25 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box; pointer-events:none}
+html,body {margin:0; background:transparent; overflow:hidden}
+body {padding:var(--gap); display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+#panel {width:min(254px, 100%); min-width:0; display:flex; flex-direction:column;
+  background:var(--panel); border-radius:var(--radius); max-height:calc(100vh - 2 * var(--gap)); overflow:hidden;
+  clip-path:inset(0 round var(--radius))}
+/* In the desktop HUD, Cairo paints the background once behind the content.
+   Keep the same CSS background in a standalone browser preview. */
+#panel.native-background {background:transparent}
+header,.row {display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 var(--inset)}
+header {flex-shrink:0; min-height:36px; color:var(--accent); border-bottom:1px solid #ffffff20}
+#position,.row span:last-child {font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap}
+#position {font-family:monospace}
+#rows {position:relative; min-height:0; overflow:hidden; overflow-anchor:none; margin:4px 0}
+/* Keep the selection out of the bottom curve even when scrollTop is at
+   its limit. This spacer sits outside the scrolling rows. */
+footer:empty {flex:0 0 calc(var(--radius) - 3px)}
+.row {height:var(--row); white-space:nowrap}
+.row span:first-child {overflow:hidden; text-overflow:ellipsis}
+.row .value {flex:none; font-variant-numeric:tabular-nums}
+.row.module .value {min-width:48px; text-align:right; position:relative}
+.row.module .value::before {content:""; position:absolute; left:3px; top:calc(50% - 4px);
+  border:4px solid transparent; border-left:5px solid var(--muted); border-right:0}
+.row.module.open .value::before {transform:rotate(90deg); border-left-color:var(--accent)}
+.row.setting {--branch:#557380; position:relative; padding-left:32px; color:#b7c8d3; font-size:13px}
+.row.setting.current {--branch:var(--accent)}
+.row.setting::before,.row.setting::after {content:""; position:absolute; left:17px; background:var(--branch)}
+.row.setting::before {width:1px; top:0; bottom:0}
+.row.setting::after {width:9px; height:1px; top:50%}
+.row.setting.last-setting::before {box-sizing:border-box; bottom:auto; width:9px; height:calc(50% + 1px);
+  background:none; border:solid var(--branch); border-width:0 0 1px 1px; border-bottom-left-radius:6px}
+.row.setting.last-setting::after {display:none}
+.row.current {background:var(--selected); box-shadow:inset 3px 0 var(--accent); color:white}
+.row.na:not(.current) {color:var(--muted)}
+.row.on span:last-child,.row.current span:last-child {color:var(--accent)}
+footer:not(:empty) {font-size:13px; flex-shrink:0; border-top:1px solid #ffffff20; padding:6px var(--inset); color:var(--accent); line-height:22px}
+.ready {color:#88ffa5; font-weight:700}
+#active {display:flex; flex-direction:column; align-items:flex-end; max-height:calc(100vh - 24px); flex-wrap:wrap-reverse}
+#active > div {display:flex; align-items:center; gap:7px; white-space:nowrap; background:var(--panel);
+  color:var(--accent); padding:3px 9px; border-right:2px solid var(--accent); font-weight:600}
+#active > .bound {padding-right:5px}
+#active kbd {display:grid; place-items:center; min-width:17px; height:17px; padding:0 4px;
+  font:600 11px/1 system-ui,sans-serif; color:#e1f9ff; background:#274552; border-radius:2px}
+/* Keep a visible list below the menu on narrow windows. Only the menu
+   rows should scroll when the selected item moves past the viewport. */
+body.stack {flex-direction:column}
+.stack #active:empty {display:none}
+@media (max-width:439px) {
+  body.stack {height:100vh; justify-content:flex-start}
+  .stack #panel {min-height:0}
+  .stack #active:not(:empty) {flex-shrink:0; max-height:45vh}
+}
+.stack #active {align-items:flex-start; flex-wrap:wrap}
+.stack #active div {border-left:2px solid var(--accent); border-right:0}
+@media (max-height:540px) { :root {--row:21px; --gap:6px; font-size:13px} header {min-height:28px} }
+
