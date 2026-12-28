@@ -9,8 +9,9 @@ const node = (name, text, style = '') => {
 function arrange() {
   const panel = byId('panel'), active = byId('active');
   const narrow = innerWidth < 440;
+  const armorSpace = byId('armor').childElementCount ? 88 : 0;
   document.body.classList.toggle('stack', narrow ||
-    (active.dataset.left === 'true' && panel.offsetHeight + active.scrollHeight + 38 < innerHeight));
+    (active.dataset.left === 'true' && panel.offsetHeight + active.scrollHeight + 38 + armorSpace < innerHeight));
   const rows = byId('rows');
   if (rows.scrollHeight <= rows.clientHeight) {
     rows.scrollTop = 0;
@@ -31,7 +32,7 @@ function arrange() {
     rows.scrollTop = Math.min(top, bottom - rows.clientHeight);
   else if (top < rows.scrollTop) rows.scrollTop = top;
 }
-let lastMenu = '', lastStatus = '', lastList = '';
+let lastMenu = '', lastStatus = '', lastList = '', lastArmor = '';
 let entries = [];
 
 function paintList() {
@@ -50,6 +51,37 @@ function paintList() {
   for (const [i, [row]] of measured.entries()) row.style.order = String(i);
 }
 
+// Both renderers consume the same 16x16 RGBA pixels, including dye and glint.
+const rgb = color => '#' + color.toString(16).padStart(6, '0');
+function paintArmor(pieces) {
+  const target = byId('armor');
+  target.replaceChildren(...pieces.map(([percent, bar, color, material, glint, rgba]) => {
+    const part = node('div', '', glint ? 'piece enchanted' : 'piece');
+    part.append(node('span', material, 'material'));
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 16;
+    const ctx = sprite.getContext('2d');
+    const image = ctx.createImageData(16, 16);
+    if (typeof rgba === 'string' && rgba.length === image.data.length * 2) {
+      for (let i = 0; i < image.data.length; i++)
+        image.data[i] = Number.parseInt(rgba.slice(i * 2, i * 2 + 2), 16);
+      ctx.putImageData(image, 0, 0);
+    }
+    part.append(sprite);
+    const amount = node('span', bar ? '' : percent + '%', bar ? 'track' : 'percent');
+    amount.style.color = rgb(color);
+    if (bar) {
+      const fill = node('i', '');
+      fill.style.width = percent + '%';
+      amount.setAttribute('aria-label', percent + '%');
+      amount.append(fill);
+    }
+    part.append(amount);
+    return part;
+  }));
+  document.body.classList.toggle('equipped', pieces.length > 0);
+}
+
 // Give GTK the same bounds, radius and color as the standalone preview.
 function hudBounds() {
   const panel = byId('panel');
@@ -59,8 +91,11 @@ function hudBounds() {
   };
   const style = getComputedStyle(panel);
   const radius = parseFloat(style.borderTopLeftRadius);
-  return JSON.stringify([innerWidth, innerHeight, radius, rect(panel),
-    Array.from(byId('active').children, rect), style.getPropertyValue('--panel').trim()]);
+  const regions = Array.from(byId('active').children, rect);
+  const armor = byId('armor');
+  if (armor.childElementCount) regions.push(rect(armor));
+  return JSON.stringify([innerWidth, innerHeight, radius, rect(panel), regions,
+    style.getPropertyValue('--panel').trim()]);
 }
 
 window.render = data => {
@@ -73,7 +108,10 @@ window.render = data => {
     }
     return hudBounds();
   }
-  const {title, selected, rows, status, left, active, nativeBackground} = data;
+  const {title, selected, rows, status, left, active, nativeBackground, armor = []} = data;
+  const armorKey = JSON.stringify(armor);
+  const gearChanged = lastArmor !== armorKey;
+  lastArmor = armorKey;
   byId('panel').classList.toggle('native-background', Boolean(nativeBackground));
   // A shortcut can invalidate the transparent backing store even when
   // the currently displayed menu and selection did not change.
@@ -81,7 +119,7 @@ window.render = data => {
   const changed = data.refresh || listKey !== lastList;
   const key = JSON.stringify([title, selected, rows, data.revision]);
   const menu = byId('rows');
-  const navigated = changed || key !== lastMenu || menu.childElementCount !== rows.length;
+  const navigated = gearChanged || changed || key !== lastMenu || menu.childElementCount !== rows.length;
   if (navigated) {
     // WebKit can clear the whole transparent panel while only repainting
     // changed rows. Submit every row and its selection state in one update.
@@ -102,6 +140,7 @@ window.render = data => {
       row.classList.toggle('current', index === selected);
       row.classList.toggle('setting', Boolean(setting));
       row.classList.toggle('on', value === 'ON');
+      row.classList.toggle('off', value === 'OFF');
       row.classList.toggle('na', value === 'N/A');
       row.append(node('span', label, 'label'), node('span', value, 'value'));
       return row;
@@ -122,6 +161,7 @@ window.render = data => {
   // A selection change can invalidate the transparent backing surface even
   // if the enabled modules are identical. Include the list in the same paint.
   if (navigated || list.childElementCount !== entries.length) paintList();
+  if (navigated || byId('armor').childElementCount !== armor.length) paintArmor(armor);
   arrange();
   return hudBounds();
 };

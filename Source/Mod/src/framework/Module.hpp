@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "../integration/EspFrame.hpp"
+#include "../integration/ArmorFrame.hpp"
 
 namespace utility {
 
@@ -49,6 +50,10 @@ public:
     unsigned keybind() const noexcept { return keybind_; }
     void set_keybind(unsigned key) noexcept {
         if (!key || valid_keybind(key)) keybind_ = key;
+    }
+    virtual void armor_frame(integration::armor::Frame&) const noexcept {}
+    virtual std::string_view boolean_setting_text(std::size_t index) const noexcept {
+        return boolean_setting(index) ? "ON" : "OFF";
     }
     virtual bool value_visible() const noexcept { return has_value(); }
     virtual bool show_array_keys() const noexcept { return false; }

@@ -19,6 +19,7 @@
 #include "../modules/CurrentMovementModule.hpp"
 #include "../modules/ArrayListModule.hpp"
 #include "../modules/HideChatModule.hpp"
+#include "../modules/ArmorHudModule.hpp"
 #include "../modules/GameplayModules.hpp"
 #include "../modules/BaritoneModule.hpp"
 #include "../modules/AutoTotemModule.hpp"
@@ -118,6 +119,7 @@ bool Framework::initialize(HMODULE module) noexcept {
     if (!native_hooks) modules_.add(std::make_unique<modules::SpeedometerModule>());
     if (!native_hooks) modules_.add(std::make_unique<modules::FreecamModule>());
     if (!native_hooks) modules_.add(std::make_unique<modules::HideChatModule>());
+    if (!native_hooks) modules_.add(std::make_unique<modules::ArmorHudModule>());
     modules_.initialize(events_);
     const auto directory = Logger::instance().path().parent_path();
     const auto position = config_.restore(directory / (native_hooks ? L"legacy.cfg" : L"linux.cfg"), modules_);

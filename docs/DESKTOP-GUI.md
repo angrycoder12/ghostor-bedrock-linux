@@ -19,6 +19,8 @@ The Windows client handles keyboard input, settings and persistence. The HUD rec
 
 The client sends a new revision on keyboard input, including shortcuts that leave the selected row unchanged. WebKit refreshes the title, rows, status and ArrayList together on each revision or change to the active list. This keeps the foreground visible when a partial update clears another part of the window. Each active entry is either a name or a pair containing the name and the displayed key. The latter renders with a separate shaded key box. ArrayList sorts by measured width, including the key box. The replay checks actual title, label and key pixels alongside the rounded background.
 
+ArmorHUD receives an array of pieces in equipment order. Each includes the durability percentage, display mode, durability color, material name, glint flag and a 16 × 16 RGBA icon encoded as hexadecimal. The Wine renderer and WebKit draw the same pixels at twice their original size. The overlay reads vanilla item archives once from the active game directory and applies leather dye and an enchantment highlight in memory. No Minecraft textures ship with Ghostor. The strip has its own display rectangle so the space between it and the menu stays transparent. The replay includes partial equipment, enchantments, an empty strip and a short window.
+
 The game window keeps the mouse and keyboard. Arrow navigation stays active. Insert passes through unless assigned as a module key. Logs for both in-game display helpers are in logs/playeresp.log in the active release.
 
 Set GHOSTOR_NATIVE_GUI=1 before starting Ghostor for the PyQt6 launcher. Set GHOSTOR_NATIVE_HUD=1 before launching or injecting to use the Wine HUD. Either preference works independently.

@@ -47,6 +47,7 @@ footer:empty {flex:0 0 calc(var(--radius) - 3px)}
 .row.current {background:var(--selected); box-shadow:inset 3px 0 var(--accent); color:white}
 .row.na:not(.current) {color:var(--muted)}
 .row.on span:last-child,.row.current span:last-child {color:var(--accent)}
+.row.module.current.off .value {color:#ffb59a}
 footer:not(:empty) {font-size:13px; flex-shrink:0; border-top:1px solid #ffffff20; padding:6px var(--inset); color:var(--accent); line-height:22px}
 .ready {color:#88ffa5; font-weight:700}
 #active {display:flex; flex-direction:column; align-items:flex-end; max-height:calc(100vh - 24px); flex-wrap:wrap-reverse}
@@ -68,3 +69,21 @@ body.stack {flex-direction:column}
 .stack #active div {border-left:2px solid var(--accent); border-right:0}
 @media (max-height:540px) { :root {--row:21px; --gap:6px; font-size:13px} header {min-height:28px} }
 
+
+/* The equipment strip stays independent of the menu and active list. */
+#armor {position:fixed; left:var(--gap); bottom:var(--gap); display:flex; align-items:center;
+  padding:5px 4px; height:76px; background:var(--panel); border-radius:8px}
+#armor:empty {display:none}
+.piece {display:grid; grid-template-rows:14px 32px 16px; row-gap:2px; width:60px; place-items:center}
+.piece+.piece {box-shadow:inset 1px 0 #ffffff15}
+.piece .material {font:600 11px/14px system-ui,sans-serif; color:#d0dfe7}
+.piece.enchanted .material {color:#e2c2ff}
+.piece canvas {width:32px; height:32px; image-rendering:pixelated}
+.piece .percent {font-size:12px; line-height:16px; font-weight:650}
+.piece .track {width:40px; height:5px; background:#394a56; border-radius:2px; overflow:hidden}
+.piece .track i {display:block; height:100%; background:currentColor}
+.equipped #panel {max-height:calc(100vh - 2 * var(--gap) - 88px)}
+@media (max-width:439px) {
+  body.equipped.stack {padding-bottom:calc(var(--gap) + 88px)}
+  .equipped.stack #active:not(:empty) {max-height:calc(45vh - 32px)}
+}

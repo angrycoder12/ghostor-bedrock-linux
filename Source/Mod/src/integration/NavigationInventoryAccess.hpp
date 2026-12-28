@@ -3,31 +3,39 @@
 #include <climits>
 #include <string_view>
 namespace utility::integration::navigation_native {
+// Return a validated named node, or zero for an absent tag. A failed
+// read is distinct from an absent field (especially for durability).
 template<class Read>
-bool nbt_integer(std::uintptr_t compound,std::string_view key,int& value,bool& present,Read read) {
-    present=false;
-    if(!compound){value=0;return true;}
+bool nbt_node(std::uintptr_t compound,std::string_view key,std::uintptr_t& found,Read read) {
+    found=0;
+    if(!compound)return true;
     std::uintptr_t head{};
     if(!read(compound+8,&head,8)||!head)return false;
     std::uintptr_t node{};if(!read(head+8,&node,8))return false;
     for(unsigned depth=0;depth<128;++depth) {
         unsigned char sentinel{};if(!node||!read(node+0x19,&sentinel,1))return false;
-        if(sentinel){value=0;return true;}
+        if(sentinel)return true;
         std::size_t length{},capacity{};std::uintptr_t pointer=node+0x20;
         if(!read(node+0x30,&length,8)||!read(node+0x38,&capacity,8)||length>128||capacity<length)return false;
         if(capacity>=16&&!read(node+0x20,&pointer,8))return false;
         char name[128]{};if(length&&!read(pointer,name,length))return false;
         const auto compare=key.compare(std::string_view(name,length));
-        if(!compare) {
-            unsigned char type{};if(!read(node+0x68,&type,1))return false;
-            if(type==3){if(!read(node+0x48,&value,4))return false;}
-            else if(type==2){short number{};if(!read(node+0x48,&number,2))return false;value=number;}
-            else return false;
-            present=true;return true;
-        }
+        if(!compare){found=node;return true;}
         if(!read(node+(compare<0?0:0x10),&node,8))return false;
     }
     return false;
+}
+template<class Read>
+bool nbt_integer(std::uintptr_t compound,std::string_view key,int& value,bool& present,Read read) {
+    present=false;value=0;
+    std::uintptr_t node{};
+    if(!nbt_node(compound,key,node,read))return false;
+    if(!node)return true;
+    unsigned char type{};if(!read(node+0x68,&type,1))return false;
+    if(type==3){if(!read(node+0x48,&value,4))return false;}
+    else if(type==2){short number{};if(!read(node+0x48,&number,2))return false;value=number;}
+    else return false;
+    present=true;return true;
 }
 struct NativeStack {
     char identifier[128]{};

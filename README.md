@@ -37,7 +37,8 @@ After an update, restart Minecraft and reopen the launcher. Closing the launcher
 
 ## Features and troubleshooting
 
-- **HUD** includes ArrayList, Speedometer and HideChat with a configurable combat timer.
+- **ArmorHUD** displays equipped armor at the lower left. Enable it in **Gui**, then press **Ctrl + →** to choose **%** or **Bar** separately for each piece. The material appears above the vanilla item icon from your Bedrock installation. Enchanted items have a purple glint.
+- **HUD** also includes ArrayList, Speedometer and HideChat with a configurable combat timer.
 - **Movement and visuals** include AutoSprint, Airjump, Speed, Jetpack, Freecam, Fullbright, Xray and PlayerESP. The [user guide](docs/CLIENT-GUIDE.md) covers additional modules, defaults and limitations.
 - **Diagnostics** are available under **Details** and **Open logs** in the launcher. Run `./ghostor doctor` to check paths, versions and running sessions. Run the launcher as your normal desktop user.
 

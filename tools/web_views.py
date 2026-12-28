@@ -285,7 +285,8 @@ class Hud:
                     # WebKit rows at 250 ms and 900 ms after a remap.
                     self.repaints.pop(0)
                 data['nativeBackground'] = True
-                navigation = (data['title'], data['selected'], data['left'], data['active'], data.get('revision'))
+                navigation = (data['title'], data['selected'], data['left'], data['active'],
+                              data.get('revision'), data.get('armor'))
                 self.repaint = retry or data.get('refresh', False) or navigation != self.navigation
                 self.navigation = navigation
             self.previous = payload

@@ -11,6 +11,7 @@
 #include "../framework/Config.hpp"
 #include "EspPublisher.hpp"
 #include "HudNavigation.hpp"
+#include "ArmorTextures.hpp"
 
 namespace utility {
 class ModuleManager;
@@ -44,7 +45,8 @@ private:
     struct PanelWindow { Renderer* renderer{}; HWND window{}; RECT source{}; };
     std::vector<std::unique_ptr<PanelWindow>> panels_;
     std::vector<RECT> panel_bounds_;
-    RECT array_list_bounds_{};
+    RECT array_list_bounds_{}, armor_bounds_{};
+    armor::Textures armor_textures_;
     unsigned hud_generation_{}, hud_session_{}, hud_revision_{};
     ULONGLONG list_refresh_at_{};
     unsigned list_retries_{};

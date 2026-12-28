@@ -21,7 +21,7 @@ PAYLOAD = (
     'tools/web_launcher.py', 'tools/web_views.py',
     'web/launcher.html', 'web/launcher.css', 'web/launcher.js',
     'web/hud.html', 'web/hud.css', 'web/hud.js',
-    'tools/install-desktop.py', 'docs/DESKTOP-GUI.md', 'docs/PORT-STATUS.md', 'docs/native-1.26.65.1/README.md',
+    'tools/install-desktop.py', 'docs/CLIENT-GUIDE.md', 'docs/DESKTOP-GUI.md', 'docs/PORT-STATUS.md', 'docs/native-1.26.65.1/README.md',
     'dist/GhostorClient.dll', 'dist/GhostorWineInjector.exe',
     'dist/GhostorInjectionHost.exe', 'dist/ghostor-esp', 'dist/SHA256SUMS.txt',
 )

@@ -11,6 +11,7 @@
 #include "../integration/HostCompatibility.hpp"
 #include "../integration/CurrentReachLayout.hpp"
 #include "../integration/WorldHud.hpp"
+#include "../integration/ArmorReader.hpp"
 #include "../integration/NativePatchSet.hpp"
 #include <algorithm>
 #include <atomic>
@@ -46,6 +47,7 @@ float __fastcall ray_hook(void* player) {
     frame = {};
     const float vanilla = s.ray(player);
     integration::WorldHud::instance().observe(player);
+    integration::armor::Monitor::instance().observe(player,integration::WorldHud::instance().generation(),GetTickCount64());
     CurrentAirjumpModule::observe_player(player);
     frame = {player, vanilla, vanilla, s.entity_distance.load(), s.block_on.load(), s.entity_on.load(), std::isfinite(vanilla)};
     if (!frame.valid) return vanilla;
@@ -196,6 +198,7 @@ bool install_layout() {
     integration::WorldHud::instance().configure(layout::timestamp == integration::Reach71::timestamp);
     CurrentPlayerEspModule::set_layout(layout::timestamp == integration::Reach71::timestamp);
     CurrentMovementModule::configure(layout::timestamp == integration::Reach71::timestamp);
+    integration::armor::Monitor::instance().configure(image,layout::timestamp == integration::Reach71::timestamp);
     s.installed = true;
     return true;
 }

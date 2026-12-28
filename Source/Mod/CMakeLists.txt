@@ -23,6 +23,11 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "Configure this project with a 64-bit generator/toolchain.")
 endif()
 
+add_library(GhostorItemTextures STATIC src/integration/ArmorTextures.cpp)
+target_compile_features(GhostorItemTextures PRIVATE cxx_std_20)
+target_compile_definitions(GhostorItemTextures PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+target_link_libraries(GhostorItemTextures PUBLIC ole32 windowscodecs)
+
 add_library(BedrockUtilityFramework SHARED
     src/dllmain.cpp
     src/framework/Framework.cpp
@@ -55,7 +60,7 @@ add_library(BedrockUtilityFramework SHARED
     src/modules/BaritoneModule.cpp
     src/integration/NativeNavigationAdapter.cpp
 )
-target_link_libraries(BedrockUtilityFramework PRIVATE BedrockNavigation)
+target_link_libraries(BedrockUtilityFramework PRIVATE BedrockNavigation GhostorItemTextures)
 
 target_include_directories(BedrockUtilityFramework PRIVATE src)
 target_compile_features(BedrockUtilityFramework PRIVATE cxx_std_20)
@@ -215,6 +220,11 @@ if(BUILD_TESTING)
     target_compile_definitions(GhostorHudSettingsTest PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
     target_compile_features(GhostorHudSettingsTest PRIVATE cxx_std_20)
     add_test(NAME hud_settings COMMAND GhostorHudSettingsTest)
+    add_executable(GhostorArmorHudTest tests/armor_hud_test.cpp src/framework/Logger.cpp
+        src/framework/Config.cpp src/framework/ModuleManager.cpp src/framework/Commands.cpp)
+    target_compile_definitions(GhostorArmorHudTest PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+    target_compile_features(GhostorArmorHudTest PRIVATE cxx_std_20)
+    add_test(NAME armor_hud COMMAND GhostorArmorHudTest)
     add_executable(BedrockUtilityCommandsTest tests/commands_test.cpp src/framework/ModuleManager.cpp src/framework/Commands.cpp src/framework/Logger.cpp)
     target_compile_definitions(BedrockUtilityCommandsTest PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
     target_include_directories(BedrockUtilityCommandsTest PRIVATE src)
@@ -262,6 +272,9 @@ if(BUILD_TESTING)
     target_compile_definitions(BedrockUtilityMenuTest PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
     target_include_directories(BedrockUtilityMenuTest PRIVATE src)
     target_compile_features(BedrockUtilityMenuTest PRIVATE cxx_std_20)
+    foreach(renderer_target GhostorMenuPreview GhostorSplitMenuTest BedrockUtilityMenuTest GhostorArmorHudTest)
+        target_link_libraries(${renderer_target} PRIVATE GhostorItemTextures)
+    endforeach()
     add_test(NAME menu_interaction COMMAND BedrockUtilityMenuTest)
     set_tests_properties(menu_interaction PROPERTIES SKIP_RETURN_CODE 77)
 endif()

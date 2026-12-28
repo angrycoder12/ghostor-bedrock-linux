@@ -62,6 +62,61 @@ ArrayLabel array_label(const Module& m, bool show_keys) {
 void fill_rectangle(HDC dc, const RECT& r, COLORREF color) {
  auto b=CreateSolidBrush(color);FillRect(dc,&r,b);DeleteObject(b);
 }
+// Keep the armor popup separate from the menu in the Wine fallback.
+// A single bounding rectangle spanning both would black out the left side.
+RECT paint_armor(HDC dc, int width, int height, const ModuleManager& modules, armor::Textures& textures) {
+    armor::Frame pieces{};
+    for (const auto& m:modules.modules()) if (m->enabled()) m->armor_frame(pieces);
+    const int count=static_cast<int>(std::count_if(pieces.begin(),pieces.end(),[](auto& p){return p.maximum!=0;}));
+    if (!count || width<32+60*count || height<190) return {};
+    RECT bounds{12,height-88,20+60*count,height-12};
+    fill_rectangle(dc,bounds,RGB(16,22,29));
+    const auto rgb=[](unsigned c) { return RGB(c>>16,(c>>8)&255,c&255); };
+    const auto font=CreateFontW(-13,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Arial");
+    const auto previous=SelectObject(dc,font);
+    const int mode=SetBkMode(dc,TRANSPARENT);
+    LONG x=bounds.left+4, y=bounds.top+22;
+    for (const auto& p:pieces) if (p.maximum) {
+        const auto& pixels=textures.get(p).pixels;
+        const auto material=widen(p.material);
+        RECT label{x,y-19,x+60,y-2};
+        SetTextColor(dc,p.glint?RGB(226,194,255):RGB(208,223,231));
+        DrawTextW(dc,material.c_str(),-1,&label,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+        // Composite the transparent item on the native panel at an integer
+        // scale. One DIB per piece, with no per-pixel GDI allocations.
+        std::array<DWORD,256> dib{};
+        for (unsigned i=0; i<dib.size(); ++i) {
+            const auto& c=pixels[i];
+            const auto channel=[&](unsigned v,unsigned bg){ return (v*c.a+bg*(255-c.a)+127)/255; };
+            dib[i]=(channel(c.r,16)<<16)|(channel(c.g,22)<<8)|channel(c.b,29);
+        }
+        BITMAPINFO info{};
+        info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth=16;
+        info.bmiHeader.biHeight=-16;
+        info.bmiHeader.biPlanes=1;
+        info.bmiHeader.biBitCount=32;
+        info.bmiHeader.biCompression=BI_RGB;
+        StretchDIBits(dc,x+14,y-2,32,32,0,0,16,16,dib.data(),&info,DIB_RGB_COLORS,SRCCOPY);
+        if (p.bar) {
+            RECT track{x+10,y+37,x+50,y+42};
+            fill_rectangle(dc,track,RGB(57,74,86));
+            track.right=track.left+static_cast<LONG>((40*p.percent()+99)/100);
+            if (p.remaining) fill_rectangle(dc,track,rgb(p.color()));
+        } else {
+            RECT text{x,y+30,x+60,y+48};
+            SetTextColor(dc,rgb(p.color()));
+            const auto value=std::to_wstring(p.percent())+L"%";
+            DrawTextW(dc,value.c_str(),-1,&text,DT_CENTER|DT_SINGLELINE|DT_VCENTER);
+        }
+        x+=60;
+    }
+    SetBkMode(dc,mode);
+    SelectObject(dc,previous);
+    DeleteObject(font);
+    return bounds;
+}
 struct Search { DWORD pid; HWND overlay; HWND best{}; long long area{}; };
 BOOL CALLBACK child_match(HWND w, LPARAM p) {
  auto* pid=reinterpret_cast<DWORD*>(p);DWORD found{};GetWindowThreadProcessId(w,&found);
@@ -496,13 +551,15 @@ bool Renderer::web_hud(RECT client) {
             wchar_t number[32]{};
             swprintf_s(number,L"%.*f",m->value_decimals(),static_cast<double>(m->value()));
             row(widen(m->value_label()),number+widen(m->value_suffix()),true);
-        } else row(widen(m->boolean_setting_name(setting)),m->boolean_setting(setting)?L"ON":L"OFF",true);
+        } else row(widen(m->boolean_setting_name(setting)),widen(m->boolean_setting_text(setting)),true);
     }
     json+="],\"status\":[";
     bool list{},left{},show_keys{};
+    armor::Frame equipment{};
     if (nav_.binding) json+=quoted_hud(L"Esc cancels · Backspace clears");
     for (const auto& m:modules_->modules()) if (m->enabled()) {
         if (m->shows_array_list()) { list=true; left=m->boolean_setting(); show_keys=m->show_array_keys(); }
+        m->armor_frame(equipment);
         const auto line=m->hud_line();
         if (!line.empty()) {
             if (json.back()!='[') json+=',';
@@ -515,6 +572,15 @@ bool Renderer::web_hud(RECT client) {
         const auto label=array_label(*m,show_keys);
         if (label.key.empty()) json+=quoted_hud(label.name);
         else json+="["+quoted_hud(label.name)+","+quoted_hud(label.key)+"]";
+    }
+    json+="],\"armor\":[";
+    for (const auto& piece:equipment) if (piece.maximum) {
+        if (json.back()!='[') json+=',';
+        const auto& icon=armor_textures_.get(piece);
+        json+="["+std::to_string(piece.percent())+","+(piece.bar?"1":"0")+","+std::to_string(piece.color());
+        json+=","+quoted_hud(widen(piece.material))+(piece.glint?",1,\"":",0,\"");
+        json.append(icon.rgba_hex.data(),icon.rgba_hex.size());
+        json+="\"]";
     }
     json+="]}";
     if (!esp_canvas_.web_frame(origin,client.right,client.bottom,json)) return false;
@@ -537,7 +603,8 @@ void Renderer::paint_legacy(HDC device) noexcept {
         auto text = module->hud_line();
         if (!text.empty()) status.push_back(std::move(text));
     }
-    const int capacity=(std::max)(1,(back_buffer_height_-76)/26);
+    const int room=IsRectEmpty(&armor_bounds_)?back_buffer_height_:armor_bounds_.top;
+    const int capacity=(std::max)(1,(room-76)/26);
     if (static_cast<int>(status.size())>=capacity) status.resize(capacity-1);
     const int visible=(std::min)(count,capacity-static_cast<int>(status.size()));
     const int cursor=nav_.expanded ? nav_.row : nav_.category;
@@ -548,13 +615,23 @@ void Renderer::paint_legacy(HDC device) noexcept {
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Arial");
     const auto previous = SelectObject(device, font);
     SetBkMode(device, TRANSPARENT);
-    auto line = [&](std::wstring text, int y, COLORREF color) {
-        SetTextColor(device, color); RECT rect{22, y, 256, y + 26};
+    auto line = [&](std::wstring text, int y, COLORREF color, bool selected_off=false) {
+        RECT rect{22, y, 256, y + 26};
+        if (selected_off) {
+            SIZE width{};
+            GetTextExtentPoint32W(device,text.c_str(),static_cast<int>(text.size()),&width);
+            RECT label{(std::min)(rect.left+width.cx,rect.right-36L),y,rect.right,y+26};
+            rect.right=label.left;
+            SetTextColor(device,RGB(255,181,154));
+            DrawTextW(device,L"OFF",-1,&label,DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        }
+        SetTextColor(device, color);
         DrawTextW(device, text.c_str(), -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
     };
     line(nav_.expanded ? categories[nav_.category].name : L"Ghostor Client", 18, RGB(86, 213, 234));
     for (int i = first; i < first+visible; ++i) {
         const bool selected = i == cursor;
+        bool selected_off=false;
         std::wstring text = selected ? L"> " : L"  ";
         COLORREF color = selected ? RGB(86, 213, 234) : RGB(205, 211, 216);
         if (!nav_.expanded) text += categories[i].name;
@@ -563,7 +640,9 @@ void Renderer::paint_legacy(HDC device) noexcept {
             const auto [module, setting] = rows[i];
             if (setting == -1) {
                 text += (module==nav_.open ? L"[-] " : L"[+] ") + widen(module->name());
-                text += !module->available() ? L"  N/A" : module->enabled() ? L"  ON" : L"  OFF";
+                selected_off=selected && module->available() && !module->enabled();
+                if (selected_off) text += L"  ";
+                else text += !module->available() ? L"  N/A" : module->enabled() ? L"  ON" : L"  OFF";
             } else if (setting == -3) {
                 text += L"    Keybind  ";
                 text += key_label(module);
@@ -573,11 +652,11 @@ void Renderer::paint_legacy(HDC device) noexcept {
                 text += L"    " + widen(module->value_label()) + L"  " + number + widen(module->value_suffix());
             } else {
                 text += L"    " + widen(module->boolean_setting_name(setting));
-                text += module->boolean_setting(setting) ? L"  ON" : L"  OFF";
+                text += L"  " + widen(module->boolean_setting_text(setting));
             }
             if (!module->available() && !selected && setting==-1) color = RGB(111, 119, 129);
         }
-        line(text, 48 + (i-first) * 26, color);
+        line(text, 48 + (i-first) * 26, color, selected_off);
     }
     int y = 52 + visible*26;
     for (const auto& text : status) {
@@ -641,12 +720,12 @@ void Renderer::present_panels() noexcept {
     const RECT canvas{0,0,back_buffer_width_,back_buffer_height_};
     // Opaque Wine popups expose every pixel of their bounding box. Keep the
     // click menu together, but never span the gap between the two HUD widgets.
-    std::array<RECT, 2> surfaces{};
+    std::array<RECT, 3> surfaces{};
     for(const auto& bounds:panel_bounds_) {
         RECT clipped{};
         if(IntersectRect(&clipped,&bounds,&canvas))UnionRect(&surfaces[0],&surfaces[0],&clipped);
     }
-    if(!menu_visible_)surfaces[1]=array_list_bounds_;
+    if(!menu_visible_) { surfaces[1]=array_list_bounds_; surfaces[2]=armor_bounds_; }
     // Submit all players together. The native canvas leaves both Wine
     // widgets clear, even when ArrayList moves to the other side.
     world_lines_.clear();
@@ -792,10 +871,12 @@ void Renderer::paint(HWND window) noexcept {
  HDC device=back_buffer_device_;
     panel_bounds_.clear();
     array_list_bounds_={};
+    armor_bounds_={};
     // Draw offscreen; current-version Wine menus publish only their panel rectangles.
     fill_rectangle(device, client, compatibility_mode_?RGB(18,22,27):transparent_key);
     for (const auto& module : modules_->modules()) if (module->enabled()) module->draw_overlay(device, client_width, client_height);
     if (!menu_visible_) {
+        armor_bounds_=paint_armor(device,client_width,client_height,*modules_,armor_textures_);
         paint_legacy(device);
         const auto array_list = std::find_if(modules_->modules().begin(), modules_->modules().end(),
             [](const auto& module) { return module->enabled() && module->shows_array_list(); });
@@ -835,7 +916,8 @@ void Renderer::paint(HWND window) noexcept {
             // Preserve the chosen alignment in the profile, but do not hide
             // the entire list below a tall expanded category on a short HUD.
             if (compatibility_mode_ && left && fits_right &&
-                navigation.bottom + 11 + 23*static_cast<int>(labels.size()) > client_height) left=false;
+                navigation.bottom + 11 + 23*static_cast<int>(labels.size()) >
+                    (IsRectEmpty(&armor_bounds_)?client_height:armor_bounds_.top)) left=false;
             const bool stack=left || (compatibility_mode_ && !fits_right);
             int y = stack ? navigation.bottom+10 : 14;
             if(compatibility_mode_ && !labels.empty()) {

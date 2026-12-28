@@ -5,6 +5,7 @@ xvfb-run -a -s '-screen 0 2048x1200x24 -nolisten tcp' env GHOSTOR_VIRTUAL_DISPLA
 from collections import Counter
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import sys
@@ -31,6 +32,30 @@ data = dict(session=1, title='Ghostor Client', selected=0,
 counts = Counter()
 errors = []
 painted = None
+
+# Use the fallback silhouettes to synthesize RGBA frames without a game installation.
+icons = (Path(__file__).resolve().parents[1] / 'Source/Mod/src/integration/ArmorFrame.hpp').read_text()
+pixels = ''.join(re.findall(r'"([.123]{14})"', icons))
+assert len(pixels) == 5*196
+def piece(shape, percent, bar, tint, material, enchanted=False):
+    dark = (tint & 0xfefefe) >> 1
+    color = 0xff8985 if percent <= 20 else 0xffcd76 if percent <= 45 else 0x87eabb
+    icon = list(pixels[196*shape:196*(shape+1)])
+    if enchanted:
+        for i, shade in enumerate(icon):
+            stripe = (i//14+i%14)%10
+            if shade != '.' and stripe < 2:
+                icon[i] = '4' if stripe else '5'
+        for i in (11,24,25,26,39):
+            icon[i] = '5' if i == 25 else '4'
+    palette = [0, dark, tint, 0x808080 + dark, 0xbe8bff, 0xf1d9ff]
+    rgba = bytearray(16*16*4)
+    for i, shade in enumerate(icon):
+        if shade == '.':
+            continue
+        pos = 4*((1+i//14)*16+1+i%14)
+        rgba[pos:pos+4] = palette[int(shade)].to_bytes(3,'big') + b'\xff'
+    return [percent, bar, color, material, int(enchanted), rgba.hex()]
 
 
 def feed():
@@ -63,6 +88,8 @@ def feed():
         rows[1][1], rows[3][1] = 'N/A', 'ON'
         msg.update(session=4, title='Movement', rows=rows, selected=4,
                    active=[['autosprint', 'F6'], 'ArrayList'])
+        if t >= 9.75:
+            rows[4][1] = 'ON'
         if 8.7 <= t < 9.75:
             rows[4][3] = 2
             rows[5:5] = [['Speed', '10.0 blocks/s', 1, 0], ['Keybind', 'None', 1, 0]]
@@ -80,6 +107,19 @@ def feed():
             active = []
         msg.update(session=4, revision=step, rows=data['rows'], title='Ghostor Client',
                    selected=0, active=active, left=False, status=[])
+    if t >= 13.40:
+        phase = min(3, int((t-13.40)/.65))
+        w, h = (860, 410) if phase == 2 else (960, 540)
+        gear = [piece(0, 98, 0, 0xbb7647, 'Leather', True), piece(1, 65, 1, 0x887b91, 'Netherite'),
+                piece(2, 39, 0, 0x3cded3, 'Diamond'), piece(3, 14, 1, 0xc1cfd9, 'Iron')]
+        if phase == 1:
+            gear = [piece(4, 73, 0, 0xa297cf, 'Elytra'), piece(3, 8, 1, 0xc1cfd9, 'Iron', True)]
+        elif phase == 3:
+            gear = []
+        msg.update(title='Gui', revision=8+phase, selected=4, active=['ArmorHUD', 'ArrayList'], left=True,
+                   rows=[['ArrayList','ON',0,1],['HideChat','OFF',0,1],['ArmorHUD','ON',0,2],
+                         ['Helmet','%',1,0],['Chestplate','Bar' if phase != 1 else '%',1,0],
+                         ['Leggings','%',1,0],['Boots','Bar',1,0],['Keybind','None',1,0]], armor=gear)
     payload = json.dumps(msg).encode() if w else b''
     # As in Wine, only the reader ever writes the acknowledgement.
     os.pwrite(fd, struct.pack('<I', seq), 0)
@@ -94,7 +134,7 @@ def completed(*_):
 
 def sample():
     t = time.monotonic() - start
-    if t > 13.40:
+    if t > 16.0:
         Gtk.main_quit()
         return False
     if not hud.window.get_mapped() or not painted or painted is not hud.bounds:
@@ -135,6 +175,16 @@ def sample():
                                             ('binding', 9.43, 9.75, 287), ('closed', 9.93, 10.35, 208)]:
             if lower < t < upper and bottom - y == height:
                 counts[name] += 1
+                if name in ('collapsed', 'closed'):
+                    # Sample only the selected module value, away from its arrow.
+                    stride = image.get_rowstride()
+                    top = y+40+4*26
+                    samples = [buf[j*stride+4*i:j*stride+4*i+3]
+                               for j in range(top+4, top+22) for i in range(right-40, right-11)]
+                    peach = sum(r>210 and 130<g<205 and b<190 for r,g,b in samples)
+                    cyan = sum(r<145 and g>185 and b>200 for r,g,b in samples)
+                    if (peach>=3, cyan>=3) != (name=='collapsed', name=='closed'):
+                        errors.append((round(t, 2), 'selected state color', name, peach, cyan))
                 preview = os.environ.get('GHOSTOR_HUD_PREVIEW_DIR')
                 if preview and counts[name] == 2:
                     image.savev(str(Path(preview) / ('ghostor-inline-' + name + '.png')), 'png', [], [])
@@ -183,6 +233,46 @@ def sample():
                 if preview and step == 3 and counts['shortcut 3'] == 1:
                     shot.savev(str(Path(preview) / 'ghostor-list-keys.png'), 'png', [], [])
             counts['shortcut '+str(step)] += 1
+    if 13.40 < t < 16:
+        phase = min(3, int((t-13.40)/.65))
+        if (t-13.40) - .65*phase > .32:
+            n = (4, 2, 4, 0)[phase]
+            if len(entries) != 2 + bool(n):
+                errors.append((round(t, 2), 'equipment count', entries))
+            elif n:
+                left, top, end, base = entries[-1]
+                if (left, h-base, end-left, base-top) != (6,6,8+60*n,76) or top <= bottom:
+                    errors.append((round(t, 2), 'armor placement', entries, panel))
+                if any(b>top and l<end for l,_,_,b in entries[:-1]):
+                    errors.append((round(t, 2), 'equipment overlap'))
+                shot = Gdk.pixbuf_get_from_window(hud.window.get_window(), left, top, end-left, base-top)
+                colors = shot.get_pixels()
+                def bright(i,j):
+                    off=j*shot.get_rowstride()+i*4
+                    return max(colors[off:off+3]) > 115
+                for k in range(n):
+                    center=34+60*k
+                    if sum(bright(i,j) for j in range(5,19) for i in range(center-28,center+28)) < 18:
+                        errors.append((round(t, 2), 'missing material', k))
+                    def pixel_rgb(i,j):
+                        at=j*shot.get_rowstride()+4*i
+                        return colors[at:at+3]
+                    purple=sum(pixel_rgb(i,j)==bytes((190,139,255)) for j in range(23,51)
+                               for i in range(center-14,center+14))
+                    if (purple>=12) != (k==(1 if phase==1 else 0)):
+                        errors.append((round(t, 2), 'wrong enchantment glint', k, purple))
+                    if sum(bright(i,j) for j in range(23,51) for i in range(center-14,center+14)) < 40:
+                        errors.append((round(t, 2), 'missing armor silhouette', k))
+                    lines = [sum(bright(i,j) for i in range(center-20,center+20)) for j in range(53,71)]
+                    ink_rows = sum(bool(length) for length in lines)
+                    if (k%2 and not 4<=ink_rows<=6) or (not k%2 and ink_rows<7):
+                        errors.append((round(t, 2),'missing bar or percent',k,ink_rows))
+                preview = os.environ.get('GHOSTOR_HUD_PREVIEW_DIR')
+                if preview and counts['armor '+str(phase)] == 1:
+                    shot.savev(str(Path(preview) / ('ghostor-equipment-' + str(phase) + '.png')), 'png', [], [])
+                    full = Gdk.pixbuf_get_from_window(hud.window.get_window(),0,0,285,h)
+                    full.savev(str(Path(preview) / ('ghostor-armor-' + str(phase) + '.png')), 'png', [], [])
+            counts['armor '+str(phase)] += 1
     return True
 
 
@@ -198,7 +288,7 @@ GLib.timeout_add(16, feed)
 GLib.timeout_add(55, sample)
 Gtk.main()
 print(json.dumps({'samples': counts, 'failures': len(errors), 'examples': errors[:4]}))
-if errors or not all(counts['shortcut '+str(i)] for i in range(8)) or counts['frames'] < 60 or not all(counts[k] for k in (
+if errors or not all(counts['armor '+str(i)] for i in range(4)) or not all(counts['shortcut '+str(i)] for i in range(8)) or counts['frames'] < 60 or not all(counts[k] for k in (
         'delayed repaint', 'status', 'resume', 'resized', 'stacked', 'scrolled',
         'collapsed', 'expanded', 'binding', 'closed')):
     raise SystemExit(1)

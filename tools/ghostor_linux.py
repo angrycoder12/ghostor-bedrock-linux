@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NATIVE = (0x6A8378BA, 0x12888000)
 MENU_ONLY = (0x6AFA31EC, 0x1383E000)
 INPUT_HUD = (0x6B1C57C1, 0x149EE000)
-ARROW_FEATURES = 'AutoSprint, ArrayList, Speedometer and Triggerbot. Experimental modules include Freecam, Xray, 3D PlayerESP, Airjump, EntityReach, BlockReach, Ghost Hand, night-vision Fullbright and Criticals.'
+ARROW_FEATURES = 'AutoSprint, ArrayList, ArmorHUD, Speedometer and Triggerbot. Experimental modules include Freecam, Xray, 3D PlayerESP, Airjump, EntityReach, BlockReach, Ghost Hand, night-vision Fullbright and Criticals.'
 FEATURES = {
     NATIVE: 'Legacy modules are unverified under Wine.',
     MENU_ONLY: ARROW_FEATURES,

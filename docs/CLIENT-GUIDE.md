@@ -12,7 +12,7 @@ To install or update, run `python3 tools/install-desktop.py` in the project fold
 
 ### Arrow menu
 
-Use **↑ / ↓** to select a row. **→** enters a category, toggles a module or changes an indented setting. **←** returns to the categories. Reach distances cycle from 3 to 7 blocks in half-block steps, then wrap to 3.
+Use **↑ / ↓** to select a row. On a selected module, **OFF** is peach and **ON** is cyan. **→** enters a category, toggles a module or changes an indented setting. **←** returns to the categories. Reach distances cycle from 3 to 7 blocks in half-block steps, then wrap to 3.
 
 Press **Ctrl + →** on a module to expand its settings. Only one module opens at a time. **Ctrl + ←** collapses the settings, including from a child row. The panel grows and shrinks with the rows, scrolling on short windows. The counter tracks modules.
 
@@ -27,6 +27,14 @@ The arrow HUD and ArrayList use separate panels in a transparent, click-through 
 Changes save automatically, including enabled modules, values, switches, keybinds, the open module and the selected row. The client reads version 1 and 2 profiles and writes version 3 on the next change. Earlier builds cannot read version 3. The next load restores the settings before enabling modules. Saved settings for unavailable modules remain in the file. The profile is shared across worlds and servers in this Wine prefix, so review enabled modules before joining another world.
 
 The file lives at `%LOCALAPPDATA%\GhostorClient\linux.cfg` inside Wine, alongside `framework.log`. Ghostor writes a temporary file and replaces the profile only after the write succeeds. A malformed profile starts with defaults and is backed up on the next save. To reset settings, close Minecraft and rename `linux.cfg`. The original legacy layout has a separate `legacy.cfg`.
+
+### ArmorHUD
+
+Open **Gui → ArmorHUD** and press **→** to turn it on. The strip at the lower left follows your helmet, chestplate or Elytra, leggings and boots. Each equipped piece has a material label, an icon, and a durability indicator underneath. You will see a violet glint and a small sparkle on enchanted pieces. Leather uses the stored dye color when available. ArmorHUD reads the vanilla item icons from the running Bedrock installation. If a texture is missing or unreadable, a built-in icon takes its place. Custom resource packs and armor trims are not shown.
+
+Press **Ctrl + →** on ArmorHUD, highlight a slot, and press **→** to switch between **%** and **Bar**. All four slots start in percentage mode. The chestplate preference also applies to Elytra. Settings and the optional shortcut save automatically. Green means above 45%, amber means 21–45% and red means 20% or less.
+
+Empty slots and items without measurable durability are omitted. The strip hides when all four slots are empty, gameplay loses focus, or readings expire. If your game reports an unfamiliar material, the standard slot icon can still show its durability.
 
 ### Airjump
 
